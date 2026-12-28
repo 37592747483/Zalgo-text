@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11110f">
+  <meta name="description" content="A free, instant Zalgo text generator. Turn ordinary text into beautifully unsettling Unicode chaos.">
+  <title>Zalgo Text Generator — Cursed Type</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #11110f;
+      --panel: #191916;
+      --panel-light: #20201c;
+      --line: #34342e;
+      --text: #f1efe7;
+      --muted: #96958c;
+      --acid: #d4ff5c;
+      --acid-dark: #a6cc3e;
+      --red: #ff6b52;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --sans: "Arial", "Helvetica Neue", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 50% -20%, rgba(212, 255, 92, .075), transparent 47%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, textarea, input { font: inherit; }
+    button { color: inherit; }
+    .shell { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+
+    header {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, .09);
+    }
+    .brand {
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--acid);
+      color: var(--acid);
+      font-size: 15px;
+      line-height: 1;
+    }
+    .header-note {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .live-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      margin: 0 7px 1px 0;
+      border-radius: 50%;
+      background: var(--acid);
+      box-shadow: 0 0 10px rgba(212, 255, 92, .65);
+    }
+
+    main { padding: 72px 0 58px; }
+    .intro { max-width: 720px; margin: 0 auto 45px; text-align: center; }
+    .eyebrow {
+      margin: 0 0 17px;
+      color: var(--acid);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(46px, 8vw, 82px);
+      font-weight: 800;
+      letter-spacing: -.075em;
+      line-height: .91;
+      text-transform: uppercase;
+    }
+    h1 span { color: var(--acid); }
+    .intro-copy {
+      max-width: 410px;
+      margin: 22px auto 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .generator {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 290px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: var(--panel);
+      box-shadow: 0 25px 90px rgba(0, 0, 0, .24);
+    }
+    .workbench { padding: 27px; }
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 13px;
+    }
+    .label {
+      color: #d8d6cd;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .char-count {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 10px;
+    }
+    .text-input {
+      display: block;
+      width: 100%;
+      min-height: 112px;
+      resize: vertical;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      outline: none;
+      background: #131310;
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.65;
+      transition: border-color .18s;
+    }
+    .text-input:focus { border-color: #757b4a; }
+    .text-input::placeholder { color: #66665f; }
+    .divider { height: 1px; margin: 25px 0 22px; background: var(--line); }
+
+    .output-box {
+      position: relative;
+      display: flex;
+      min-height: 160px;
+      align-items: center;
+      padding: 22px;
+      overflow: hidden;
+      border: 1px solid #39382d;
+      border-radius: 3px;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(212,255,92,.045), transparent 65%),
+        #141410;
+    }
+    .output-box::before {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 2px;
+      height: 100%;
+      background: var(--acid);
+      content: "";
+    }
+    .output-text {
+      width: 100%;
+      min-height: 1em;
+      color: var(--acid);
+      font-size: clamp(21px, 3vw, 31px);
+      font-weight: 700;
+      line-height: 1.75;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+    .output-text.empty { color: #65645a; font-size: 14px; font-weight: 400; }
+    .output-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 13px;
+    }
+    .output-hint {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 10px;
+    }
+    .copy-button {
+      display: inline-flex;
+      min-height: 39px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 14px;
+      border: 1px solid var(--acid);
+      border-radius: 2px;
+      background: var(--acid);
+      color: #171811;
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      transition: background .15s, color .15s, transform .15s;
+    }
+    .copy-button:hover { background: transparent; color: var(--acid); }
+    .copy-button:active { transform: translateY(1px); }
+    .copy-button:focus-visible, .preset:focus-visible, .text-input:focus-visible,
+    input:focus-visible { outline: 2px solid var(--acid); outline-offset: 3px; }
+    .copy-button svg { width: 14px; height: 14px; }
+
+    .controls {
+      padding: 27px 23px;
+      border-left: 1px solid var(--line);
+      background: #171714;
+    }
+    .controls-title {
+      margin: 0 0 25px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .control-group { margin-bottom: 27px; }
+    .range-heading { margin-bottom: 17px; }
+    .range-value { color: var(--acid); font-family: var(--mono); font-size: 12px; }
+    input[type="range"] {
+      width: 100%;
+      height: 3px;
+      margin: 0;
+      appearance: none;
+      background: linear-gradient(to right, var(--acid) 0%, var(--acid) var(--progress, 42%), #45453c var(--progress, 42%), #45453c 100%);
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      width: 13px;
+      height: 13px;
+      appearance: none;
+      border: 2px solid var(--acid);
+      border-radius: 50%;
+      background: var(--panel);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--acid);
+      border-radius: 50%;
+      background: var(--panel);
+    }
+    .range-ends {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 9px;
+      text-transform: uppercase;
+    }
+    .preset-list { display: grid; gap: 7px; margin-top: 12px; }
+    .preset {
+      display: flex;
+      min-height: 37px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      background: transparent;
+      color: #c7c5bb;
+      cursor: pointer;
+      font-size: 11px;
+      text-align: left;
+      transition: border-color .15s, color .15s, background .15s;
+    }
+    .preset:hover, .preset[aria-pressed="true"] {
+      border-color: #676d42;
+      background: rgba(212, 255, 92, .055);
+      color: var(--acid);
+    }
+    .preset span:last-child { color: var(--muted); font-family: var(--mono); font-size: 9px; }
+    .toggle-list { display: grid; gap: 13px; margin-top: 14px; }
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #cfcdc4;
+      cursor: pointer;
+      font-size: 11px;
+    }
+    .toggle input {
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      accent-color: var(--acid);
+      cursor: pointer;
+    }
+    .toggle small { margin-left: auto; color: var(--muted); font-family: var(--mono); font-size: 9px; }
+    .control-divider { height: 1px; margin: 22px 0; background: var(--line); }
+    .reset-button {
+      width: 100%;
+      padding: 10px 0;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: .1em;
+      text-align: left;
+      text-transform: uppercase;
+    }
+    .reset-button:hover { color: var(--red); }
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 0 0;
+      color: #727168;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: .04em;
+    }
+    footer span:last-child { text-align: right; }
+
+    @media (max-width: 760px) {
+      main { padding-top: 54px; }
+      .generator { grid-template-columns: 1fr; }
+      .controls { border-top: 1px solid var(--line); border-left: 0; }
+      .controls-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 0 25px; }
+      .controls-title { grid-column: 1 / -1; }
+      .control-divider { display: none; }
+    }
+    @media (max-width: 520px) {
+      .shell { width: min(100% - 30px, 1120px); }
+      header { height: 62px; }
+      .header-note { font-size: 8px; }
+      main { padding: 43px 0 35px; }
+      .intro { margin-bottom: 32px; }
+      .intro-copy { max-width: 320px; font-size: 13px; }
+      .workbench { padding: 19px 16px; }
+      .controls { padding: 21px 16px; }
+      .controls-inner { grid-template-columns: 1fr; }
+      .controls-title { grid-column: auto; }
+      .control-group { margin-bottom: 22px; }
+      footer { font-size: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="shell">
+    <a class="brand" href="#" aria-label="Cursed Type home">
+      <span class="brand-mark" aria-hidden="true">†</span>
+      <span>Cursed Type</span>
+    </a>
+    <div class="header-note"><span class="live-dot"></span>Local · free · instant</div>
+  </header>
+
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">A little chaos goes a long way</p>
+      <h1 id="page-title">Make it<br><span>unholy.</span></h1>
+      <p class="intro-copy">Turn ordinary text into delightfully cursed Unicode. No downloads, no spells, just copy and paste.</p>
+    </section>
+
+    <section class="generator" aria-label="Zalgo text generator">
+      <div class="workbench">
+        <div class="section-heading">
+          <label class="label" for="source-text">Your text</label>
+          <span class="char-count" id="char-count">0 / 500</span>
+        </div>
+        <textarea class="text-input" id="source-text" maxlength="500" spellcheck="false" placeholder="Type something innocent...">The night is young</textarea>
+
+        <div class="divider"></div>
+
+        <div class="section-heading">
+          <span class="label" id="output-label">Cursed output</span>
+          <span class="char-count">UNICODE · U+0300—U+036F</span>
+        </div>
+        <div class="output-box">
+          <div class="output-text" id="output-text" role="status" aria-live="polite" aria-labelledby="output-label"></div>
+        </div>
+        <div class="output-footer">
+          <span class="output-hint" id="output-hint">Ready to haunt your clipboard.</span>
+          <button class="copy-button" id="copy-button" type="button">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="5.25" y="2.25" width="8.5" height="10.5" rx="1" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M10.5 12.75v.5c0 .83-.67 1.5-1.5 1.5H3.5c-.83 0-1.5-.67-1.5-1.5v-8c0-.83.67-1.5 1.5-1.5H5" stroke="currentColor" stroke-width="1.4"/>
+            </svg>
+            <span>Copy text</span>
+          </button>
+        </div>
+      </div>
+
+      <aside class="controls" aria-label="Generator settings">
+        <div class="controls-inner">
+          <h2 class="controls-title">01 / Corruption</h2>
+
+          <div class="control-group">
+            <div class="section-heading range-heading">
+              <label class="label" for="intensity">Intensity</label>
+              <output class="range-value" id="intensity-value" for="intensity">42%</output>
+            </div>
+            <input id="intensity" type="range" min="0" max="100" value="48" aria-label="Zalgo intensity">
+            <div class="range-ends"><span>Subtle</span><span>Cataclysmic</span></div>
+          </div>
+
+          <div class="control-group">
+            <span class="label">Quick presets</span>
+            <div class="preset-list" role="group" aria-label="Intensity presets">
+              <button class="preset" type="button" data-value="18" aria-pressed="false"><span>A little strange</span><span>18%</span></button>
+              <button class="preset" type="button" data-value="48" aria-pressed="true"><span>Quite cursed</span><span>48%</span></button>
+              <button class="preset" type="button" data-value="82" aria-pressed="false"><span>Beyond saving</span><span>82%</span></button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="label">Where it grows</span>
+            <div class="toggle-list">
+              <label class="toggle"><input type="checkbox" data-zone="above" checked><span>Above</span><small>top</small></label>
+              <label class="toggle"><input type="checkbox" data-zone="middle" checked><span>Through</span><small>middle</small></label>
+              <label class="toggle"><input type="checkbox" data-zone="below" checked><span>Below</span><small>bottom</small></label>
+            </div>
+          </div>
+
+          <div class="control-divider"></div>
+          <button class="reset-button" id="reset-button" type="button">↺ &nbsp; Clear text &amp; reset</button>
+        </div>
+      </aside>
+    </section>
+
+    <footer>
+      <span>Made for the strange &amp; unusual.</span>
+      <span>Your text never leaves this device.</span>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const source = document.querySelector("#source-text");
+      const output = document.querySelector("#output-text");
+      const count = document.querySelector("#char-count");
+      const intensity = document.querySelector("#intensity");
+      const intensityValue = document.querySelector("#intensity-value");
+      const copyButton = document.querySelector("#copy-button");
+      const outputHint = document.querySelector("#output-hint");
+      const presets = [...document.querySelectorAll(".preset")];
+      const zoneInputs = [...document.querySelectorAll("[data-zone]")];
+      const originalCopyLabel = copyButton.innerHTML;
+
+      const marks = {
+        above: [..."̀́̂̃̄̅̆̇̈̉̊̋̌̍̎̏̐̑̒̓̔̽̾͂̓̈́͆͊͋͌͐͑͒͗͛͟͝͞͠͡ͅ"],
+        middle: [..."̴̵̶̷̸̡̢̧̨̛̹̺̻̼͇͈͉͍͎͓͔͕͖͙͚̽͛̕̚͜͟͢͝͞͠ͅ"],
+        below: [..."̖̗̘̙̜̝̞̟̠̤̥̦̩̪̫̬̭̮̯̰̱̲̳̹̺̻̼͇͈͉͍͎͓͔͕͖͙͚͢ͅ"]
+      };
+
+      const randomMark = (pool) => pool[Math.floor(Math.random() * pool.length)];
+      const randomCount = (maximum) => Math.floor(Math.random() * (maximum + 1));
+
+      function generate() {
+        const text = source.value;
+        const amount = Number(intensity.value);
+        const enabledZones = zoneInputs.filter((input) => input.checked).map((input) => input.dataset.zone);
+        const maxMarks = Math.round(amount / 9);
+        const result = [...text].map((character) => {
+          if (/\s/.test(character) || enabledZones.length === 0 || maxMarks === 0) return character;
+          let decorated = character;
+          for (const zone of enabledZones) {
+            const pool = marks[zone];
+            const number = randomCount(maxMarks);
+            for (let i = 0; i < number; i += 1) decorated += randomMark(pool);
+          }
+          return decorated;
+        }).join("");
+
+        output.textContent = result;
+        output.classList.toggle("empty", text.length === 0);
+        if (text.length === 0) output.textContent = "Your cursed text will appear here.";
+        count.textContent = `${[...text].length} / 500`;
+        intensityValue.value = `${amount}%`;
+        intensityValue.textContent = `${amount}%`;
+        intensity.style.setProperty("--progress", `${amount}%`);
+        presets.forEach((button) => {
+          button.setAttribute("aria-pressed", String(Number(button.dataset.value) === amount));
+        });
+        outputHint.textContent = enabledZones.length === 0 ? "Choose at least one growth direction." : "Ready to haunt your clipboard.";
+        copyButton.disabled = text.length === 0;
+        copyButton.style.opacity = text.length === 0 ? ".45" : "1";
+        copyButton.style.cursor = text.length === 0 ? "not-allowed" : "pointer";
+      }
+
+      source.addEventListener("input", generate);
+      intensity.addEventListener("input", generate);
+      zoneInputs.forEach((input) => input.addEventListener("change", generate));
+      presets.forEach((button) => button.addEventListener("click", () => {
+        intensity.value = button.dataset.value;
+        generate();
+      }));
+
+      copyButton.addEventListener("click", async () => {
+        if (!source.value) return;
+        try {
+          await navigator.clipboard.writeText(output.textContent);
+        } catch {
+          const temporary = document.createElement("textarea");
+          temporary.value = output.textContent;
+          temporary.setAttribute("readonly", "");
+          temporary.style.position = "fixed";
+          temporary.style.opacity = "0";
+          document.body.append(temporary);
+          temporary.select();
+          const copied = document.execCommand("copy");
+          temporary.remove();
+          if (!copied) {
+            outputHint.textContent = "Copy failed — please select the text manually.";
+            return;
+          }
+        }
+        copyButton.innerHTML = "✓ &nbsp; Copied!";
+        outputHint.textContent = "The curse is in your clipboard.";
+        window.setTimeout(() => {
+          copyButton.innerHTML = originalCopyLabel;
+          generate();
+        }, 1600);
+      });
+
+      document.querySelector("#reset-button").addEventListener("click", () => {
+        source.value = "";
+        intensity.value = "42";
+        zoneInputs.forEach((input) => { input.checked = true; });
+        generate();
+        source.focus();
+      });
+
+      generate();
+    })();
+  </script>
+</body>
+</html>
