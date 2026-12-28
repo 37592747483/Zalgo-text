@@ -519,30 +519,68 @@
         generate();
       }));
 
+      const escapeHtml = (text) => text.replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[character]);
+
       copyButton.addEventListener("click", async () => {
         if (!source.value) return;
-        try {
-          await navigator.clipboard.writeText(output.textContent);
-        } catch {
+        const text = output.textContent;
+        let copied = false;
+        let copiedFormatted = false;
+
+        if (navigator.clipboard?.write && typeof ClipboardItem !== "undefined") {
+          try {
+            const style = getComputedStyle(output);
+            const html = `<span style="font-family:${style.fontFamily};font-size:${style.fontSize};font-weight:${style.fontWeight};line-height:${style.lineHeight};color:${style.color};white-space:pre-wrap">${escapeHtml(text)}</span>`;
+            const item = new ClipboardItem({
+              "text/plain": new Blob([text], { type: "text/plain" }),
+              "text/html": new Blob([html], { type: "text/html" })
+            });
+            await navigator.clipboard.write([item]);
+            copied = true;
+            copiedFormatted = true;
+          } catch {
+            copied = false;
+          }
+        }
+
+        if (!copied && navigator.clipboard?.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch {
+            copied = false;
+          }
+        }
+
+        if (!copied) {
           const temporary = document.createElement("textarea");
-          temporary.value = output.textContent;
+          temporary.value = text;
           temporary.setAttribute("readonly", "");
           temporary.style.position = "fixed";
           temporary.style.opacity = "0";
           document.body.append(temporary);
           temporary.select();
-          const copied = document.execCommand("copy");
+          copied = document.execCommand("copy");
           temporary.remove();
-          if (!copied) {
-            outputHint.textContent = "Copy failed — please select the text manually.";
-            return;
-          }
         }
+        if (!copied) {
+          outputHint.textContent = "Copy failed — please select the text manually.";
+          return;
+        }
+
         copyButton.innerHTML = "✓ &nbsp; Copied!";
-        outputHint.textContent = "The curse is in your clipboard.";
+        outputHint.textContent = copiedFormatted
+          ? "Formatted text copied. Plain-text apps may still clip its height."
+          : "Copied as plain text; the destination controls its height.";
         window.setTimeout(() => {
           copyButton.innerHTML = originalCopyLabel;
-          generate();
+          outputHint.textContent = "Ready to haunt your clipboard.";
         }, 1600);
       });
 
